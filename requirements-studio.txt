@@ -1,0 +1,2 @@
+# Pillow reads DDS image formats supported by its installed decoder.
+Pillow>=11.0,<14

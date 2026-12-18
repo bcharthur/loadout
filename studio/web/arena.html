@@ -1,0 +1,57 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BotWave Lab — prototype original</title><style>
+:root{color-scheme:dark;--orange:#f09858;--ink:#121318;--panel:#1b1d23}*{box-sizing:border-box}
+body{margin:0;background:#111216;color:#f5f2ee;font:14px/1.5 system-ui,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:15px 26px;border-bottom:1px solid #393a42}a{color:inherit;text-decoration:none}a:hover{color:var(--orange)}.logo{font-size:20px;font-weight:850;letter-spacing:-.4px}.logo b{color:var(--orange)}
+main{max-width:1230px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 250px;gap:14px}.frame{background:#1b1d23;border:1px solid #404149;border-radius:12px;padding:8px;position:relative}
+canvas{width:100%;aspect-ratio:16/10;display:block;background:#22242a;border-radius:7px;cursor:crosshair;outline:none}
+aside{background:var(--panel);border:1px solid #404149;border-radius:12px;padding:18px}h1{font-size:19px;margin:0 0 6px}h2{font-size:15px;margin-top:24px}
+.muted{color:#aaaeb8}.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #373942}.stat b{font-variant-numeric:tabular-nums}p{line-height:1.55}
+button{border:1px solid #555760;background:#2c2e34;color:white;padding:10px;border-radius:7px;cursor:pointer;width:100%;margin-top:8px;font:inherit}button.primary{background:#e98a4f;color:#151515;font-weight:750;border-color:#e98a4f}
+.note{font-size:12px;color:#c7b199;background:#332920;border:1px solid #6c4a31;padding:10px;border-radius:7px;margin-top:20px}
+@media(max-width:850px){main{grid-template-columns:1fr}aside{order:-1}}
+</style></head><body><header><div class="logo">LOADOUT <b>BOTWAVE LAB</b></div><a href="/">← Asset Studio</a></header>
+<main><div class="frame"><canvas id="game" width="960" height="600" tabindex="0" aria-label="Prototype de combat contre des bots"></canvas></div>
+<aside><h1>Arène d'entraînement</h1><p class="muted">Prototype de gameplay indépendant. Les personnages, graphismes et comportements ici ne proviennent pas du jeu original.</p>
+<div class="stat"><span>Vague</span><b id="wave">0</b></div><div class="stat"><span>Éliminations</span><b id="kills">0</b></div><div class="stat"><span>Vie</span><b id="hp">100</b></div><div class="stat"><span>Arme</span><b id="weapon">Mitrailleuse</b></div>
+<button class="primary" id="start">Démarrer / recommencer</button><button id="switch">Changer d'arme [1/2]</button>
+<h2>Commandes</h2><p><strong>ZQSD ou WASD</strong> — Déplacement<br><strong>Souris</strong> — Viser<br><strong>Clic maintenu</strong> — Tirer<br><strong>Espace</strong> — Esquive<br><strong>1 / 2</strong> — Armes</p>
+<p class="note">Ce prototype se lance réellement dans ton navigateur, mais ne débloque pas Loadout Campaign Beta. Il servira de base à un futur prototype Web original.</p></aside></main>
+<script>
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const W=canvas.width,H=canvas.height;
+const $=id=>document.getElementById(id);let state='idle',player,bots=[],shots=[],particles=[],keys=new Set(),mouse={x:W/2,y:H/2,down:false},wave=0,kills=0,spawnTimer=0,shake=0,last=0,now=0;
+const obstacles=[{x:140,y:115,w:116,h:42},{x:700,y:390,w:114,h:53},{x:420,y:180,w:82,h:64},{x:450,y:395,w:82,h:53},{x:130,y:427,w:116,h:30},{x:727,y:129,w:94,h:38}];
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function reset(){player={x:W/2,y:H/2,r:16,hp:100,fire:0,dodge:0,dx:1,dy:0,weapon:1,invuln:0};bots=[];shots=[];particles=[];wave=0;kills=0;state='playing';spawnTimer=.45;nextWave();canvas.focus()}
+function nextWave(){wave++;for(let n=0;n<3+wave*2;n++){const side=Math.floor(rand(0,4));let x=side<2?rand(35,W-35):side===2?18:W-18;let y=side>=2?rand(30,H-30):side===0?18:H-18;bots.push({x,y,hp:2+Math.floor(wave/3),r:13,attack:rand(.3,1.3),speed:rand(64,92)+wave*2,side:Math.random()>.5?1:-1})}hud()}
+function hud(){$('wave').textContent=wave;$('kills').textContent=kills;$('hp').textContent=Math.max(0,Math.ceil(player?.hp||0));$('weapon').textContent=(player?.weapon||1)===1?'Mitrailleuse':'Lance-roquettes'}
+function bubble(x,y,color,n=8){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-145,145),vy:rand(-145,145),life:rand(.17,.5),color})}
+function circleRect(x,y,r,o){let px=clamp(x,o.x,o.x+o.w),py=clamp(y,o.y,o.y+o.h);return (x-px)**2+(y-py)**2<r*r}
+function blocked(x,y,r){return x<r+10||y<r+10||x>W-r-10||y>H-r-10||obstacles.some(o=>circleRect(x,y,r,o))}
+function step(dt){if(state!=='playing')return;now+=dt;player.fire-=dt;player.dodge=Math.max(0,player.dodge-dt);player.invuln=Math.max(0,player.invuln-dt);
+  let dx=(keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('q')||keys.has('ArrowLeft')?1:0);
+  let dy=(keys.has('s')||keys.has('ArrowDown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('ArrowUp')?1:0);
+  let dist=Math.hypot(dx,dy);if(dist){dx/=dist;dy/=dist;player.dx=dx;player.dy=dy}
+  let speed=player.dodge>0?800:225;let nx=player.x+dx*dt*speed,ny=player.y+dy*dt*speed;
+  if(!blocked(nx,player.y,player.r))player.x=nx;if(!blocked(player.x,ny,player.r))player.y=ny;
+  if(keys.has(' ')&&player.dodge<=0&&dist){player.dodge=.15;player.invuln=.3;bubble(player.x,player.y,'#9bdeee',6);keys.delete(' ')}
+  if(mouse.down&&player.fire<=0){let a=Math.atan2(mouse.y-player.y,mouse.x-player.x),weapon=player.weapon,spd=weapon===1?950:510;shots.push({x:player.x+Math.cos(a)*20,y:player.y+Math.sin(a)*20,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:weapon===1?5:10,life:weapon===1?1.0:1.3,damage:weapon===1?1:4,weapon});player.fire=weapon===1?.105:.58;shake=weapon===1?1.5:5;bubble(player.x+Math.cos(a)*22,player.y+Math.sin(a)*22,'#ffb66c',weapon===1?2:6)}
+  for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(blocked(s.x,s.y,s.r)){s.life=0;bubble(s.x,s.y,'#e6a56d',3)}for(const b of bots){if(s.life>0&&Math.hypot(s.x-b.x,s.y-b.y)<s.r+b.r){b.hp-=s.damage;s.life=0;bubble(b.x,b.y,b.hp<=0?'#d3555d':'#edc38e',b.hp<=0?9:4);if(s.weapon===2){for(const nearby of bots){if(Math.hypot(nearby.x-b.x,nearby.y-b.y)<77)nearby.hp-=2}shake=8}break}}}shots=shots.filter(s=>s.life>0);
+  for(const b of bots){if(b.hp<=0)continue;let a=Math.atan2(player.y-b.y,player.x-b.x),vx=Math.cos(a),vy=Math.sin(a),distance=Math.hypot(player.x-b.x,player.y-b.y);if(distance>24){let bx=b.x+vx*b.speed*dt,by=b.y+vy*b.speed*dt;if(!blocked(bx,b.y,b.r))b.x=bx;else if(!blocked(b.x,by+b.side*b.speed*dt,b.r))b.y+=b.side*b.speed*dt;if(!blocked(b.x,by,b.r))b.y=by}b.attack-=dt;if(distance<34&&b.attack<=0){if(player.invuln<=0){player.hp=Math.max(0,player.hp-13);player.invuln=.5;shake=6;bubble(player.x,player.y,'#dc555f',5)}b.attack=.9}}
+  const before=bots.length;bots=bots.filter(b=>b.hp>0);kills+=before-bots.length;if(bots.length===0)nextWave();if(player.hp<=0){state='dead';mouse.down=false}for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);shake=Math.max(0,shake-25*dt);hud();}
+function draw(){ctx.save();ctx.translate(rand(-shake,shake),rand(-shake,shake));ctx.fillStyle='#24272f';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#343740';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  ctx.fillStyle='#323741';ctx.fillRect(0,0,W,8);ctx.fillRect(0,H-8,W,8);ctx.fillRect(0,0,8,H);ctx.fillRect(W-8,0,8,H);
+  for(const o of obstacles){ctx.fillStyle='#1b1d22';ctx.fillRect(o.x+6,o.y+6,o.w,o.h);ctx.fillStyle='#5e646c';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#818895';ctx.fillRect(o.x,o.y,o.w,7)}
+  for(const s of shots){ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=s.weapon===1?'#ffe89a':'#ffa84d';ctx.fill()}
+  for(const b of bots){ctx.beginPath();ctx.arc(b.x+3,b.y+5,b.r,0,Math.PI*2);ctx.fillStyle='#191a1d';ctx.fill();ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle='#d96162';ctx.fill();ctx.fillStyle='#ffb3a5';ctx.fillRect(b.x-6,b.y-5,12,4)}
+  if(player){let a=Math.atan2(mouse.y-player.y,mouse.x-player.x);ctx.save();ctx.translate(player.x,player.y);ctx.rotate(a);ctx.fillStyle='#c2dae3';ctx.fillRect(5,-5,25,10);ctx.restore();ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fillStyle=player.invuln>0&&Math.floor(now*16)%2?'#ffffff':'#57acc5';ctx.fill();ctx.beginPath();ctx.arc(player.x,player.y,5,0,Math.PI*2);ctx.fillStyle='#173944';ctx.fill()}
+  for(const p of particles){ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5)}ctx.globalAlpha=1;
+  if(state!=='playing'){ctx.fillStyle='rgba(15,17,21,.78)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ffaf70';ctx.font='bold 43px system-ui';ctx.fillText(state==='dead'?'FIN DE PARTIE':'BOTWAVE LAB',W/2,H/2-24);ctx.fillStyle='#f0eee9';ctx.font='18px system-ui';ctx.fillText(state==='dead'?`Éliminations : ${kills} · Vague : ${wave}`:'Arène jouable, indépendante du client original',W/2,H/2+15);ctx.font='16px system-ui';ctx.fillText('Clique sur « Démarrer / recommencer »',W/2,H/2+49)}ctx.restore();
+  ctx.strokeStyle='#f6e5bb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,9,0,Math.PI*2);ctx.moveTo(mouse.x-14,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+14,mouse.y);ctx.stroke();}
+function loop(t){const dt=Math.min(.04,(t-last)/1000||.016);last=t;step(dt);draw();requestAnimationFrame(loop)}
+canvas.addEventListener('pointermove',ev=>{let r=canvas.getBoundingClientRect();mouse.x=(ev.clientX-r.left)*W/r.width;mouse.y=(ev.clientY-r.top)*H/r.height});canvas.addEventListener('pointerdown',()=>{mouse.down=true;canvas.focus()});window.addEventListener('pointerup',()=>mouse.down=false);
+window.addEventListener('blur',()=>{keys.clear();mouse.down=false});window.addEventListener('keydown',ev=>{const k=ev.key.length===1?ev.key.toLowerCase():ev.key;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))ev.preventDefault();keys.add(k);if(k==='1'||k==='2'){if(player)player.weapon=Number(k);hud()}});
+window.addEventListener('keyup',ev=>keys.delete(ev.key.length===1?ev.key.toLowerCase():ev.key));$('start').onclick=reset;$('switch').onclick=()=>{if(player){player.weapon=player.weapon===1?2:1;hud()}};hud();requestAnimationFrame(loop);
+</script></body></html>

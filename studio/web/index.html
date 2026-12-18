@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loadout Asset Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#111216;--panel:#1b1d22;--line:#34363f;--accent:#ee8549;--text:#f4f4f4;--sub:#a6a8b2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 26px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:850;letter-spacing:-.7px}.brand span{color:var(--accent)}
+small,.muted{color:var(--sub)}a{color:inherit}nav{display:flex;gap:14px;align-items:center}
+nav a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 11px}nav a:hover{border-color:var(--accent)}
+main{max-width:1450px;margin:auto;padding:24px}
+.lead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:25px;margin:0 0 7px;letter-spacing:-1px}h2{font-size:17px;margin:0 0 8px}
+.notice{padding:10px 14px;border:1px solid #73532d;border-radius:8px;color:#e8c39b;background:#2c241e;margin-bottom:18px}
+.columns{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px;min-width:0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 15px}input,select,button{background:#262930;color:#fafafa;border:1px solid #4a4b52;border-radius:7px;padding:9px 11px;font:inherit}
+input[type=search]{flex:1;min-width:145px}input[type=range]{width:100%;accent-color:var(--accent)}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}.primary{background:var(--accent);border-color:var(--accent);color:#161616;font-weight:750}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;min-height:180px}
+.tile{text-align:left;padding:7px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#23252b;cursor:pointer}.tile:hover,.tile:focus{border-color:#eaa274;outline:0}.tile.selected{border:2px solid var(--accent);padding:6px}
+.tile img{width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:5px;background:repeating-conic-gradient(#404149 0 25%,#292b32 0 50%) 0 0/18px 18px}
+.tile code{display:block;font:10px ui-monospace,monospace;white-space:nowrap;margin-top:6px;color:#efefef}.tile small{font-size:10px}
+.preview{width:100%;height:258px;background:repeating-conic-gradient(#474954 0 25%,#262831 0 50%) 0 0/24px 24px;border:1px solid #42434b;border-radius:10px;object-fit:contain}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.buttons{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.buttons button{flex:1}
+.footer{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:14px}
+label{display:block;margin:11px 0 4px;color:#e0e0e0}code{color:#f6cbac}#mapDetails{max-height:140px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#c9cbd2}
+#error{color:#ffb8a2;font-size:12px;min-height:16px}
+@media(max-width:850px){.columns{grid-template-columns:1fr}main{padding:14px}.gallery{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+</style></head>
+<body><header><div class="brand">LOADOUT <span>ASSET STUDIO</span> <small>0.2</small></div><nav><a href="/arena">Prototype BotWave</a><a href="https://github.com/bcharthur/loadout" target="_blank" rel="noopener noreferrer">GitHub</a></nav></header>
+<main><div class="lead"><div><h1>Explorer les vraies textures</h1><div class="muted" id="status">Lecture du catalogue local...</div></div><small>Mode local · 127.0.0.1 · Aucune modification du jeu</small></div>
+<div class="notice">Les textures proviennent de ta copie Steam, mais les modifications exportées <strong>ne sont pas encore importables dans Loadout</strong>. L'accès aux menus et au mode bots du jeu original reste bloqué.</div>
+<div class="columns"><section class="panel"><h2>Textures de l'archive <code>EC65BBE1.ARC</code></h2>
+<div class="controls"><input id="search" type="search" placeholder="Filtrer par identifiant, ex : 00A1"><select id="format"><option value="">Tous les formats</option></select><select id="minimum"><option value="0">Toutes tailles</option><option value="256">≥ 256 px</option><option value="512">≥ 512 px</option><option value="1024">≥ 1024 px</option></select></div>
+<div id="count" class="muted" aria-live="polite"></div><div class="gallery" id="gallery"></div><div class="footer"><button id="prev">Précédent</button><span id="pages">—</span><button id="next">Suivant</button></div></section>
+<aside><section class="panel"><h2>Atelier de texture</h2><img id="large" class="preview" alt="Sélectionne une texture pour la prévisualiser"><div class="row"><strong id="selected">Aucune texture</strong><small id="dimensions">—</small></div><small>Prévisualisation expérimentale de couleur. Certains DDS peuvent ne pas être décodés par Pillow.</small>
+<label for="hue">Teinte <b id="hueval">0°</b></label><input id="hue" type="range" min="-180" max="180" value="0">
+<label for="sat">Saturation <b id="satval">100 %</b></label><input id="sat" type="range" min="0" max="240" value="100">
+<div class="buttons"><button id="reset">Réinitialiser</button><button class="primary" id="export" disabled>Exporter PNG</button></div><p id="error" role="alert"></p></section>
+<section class="panel" style="margin-top:16px"><h2>Niveaux BotWave repérés</h2><div id="maps" class="muted">Chargement...</div><pre id="mapDetails"></pre><p class="muted">Références de datasets uniquement. Elles ne suffisent pas à lancer une partie originale.</p></section>
+</aside></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);let offset=0,total=0,current=null,formats=[];const pageSize=48;
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function loadStatus(){try{const s=await getJSON('/api/status');$('status').textContent=`${s.textures} textures DDS · ${s.archives} archives indexées · ${s.botwave_references} datasets BotWave`;const m=await getJSON('/api/maps');$('maps').textContent=`${m.map_datasets.length} identifiants de datasets trouvés`; $('mapDetails').textContent=m.map_datasets.join('\n')}catch(e){$('status').textContent='Erreur : '+e.message}}
+async function loadTextures(){const q=new URLSearchParams({offset,limit:pageSize,q:$('search').value.trim(),format:$('format').value,min:$('minimum').value});$('gallery').textContent='Chargement...';try{const r=await getJSON('/api/textures?'+q);total=r.total;if(formats.length===0){formats=r.formats;for(const f of formats){const o=document.createElement('option');o.value=f;o.textContent=f;$('format').append(o)}}$('count').textContent=`${total} résultat(s)`;const grid=$('gallery');grid.textContent='';for(const t of r.items){const b=document.createElement('button');b.className='tile'+(current?.id===t.id?' selected':'');b.title=t.id+' '+t.width+'×'+t.height;b.innerHTML=`<img loading="lazy" src="${t.thumb}" alt="Texture ${escapeHTML(t.id)}"><code>${escapeHTML(t.id)}</code><small>${t.width}×${t.height} · ${escapeHTML(t.format)}</small>`;b.onclick=()=>selectTexture(t);grid.append(b)}$('prev').disabled=offset===0;$('next').disabled=offset+pageSize>=total;$('pages').textContent=`${total?Math.floor(offset/pageSize)+1:0} / ${Math.ceil(total/pageSize)}`}
+catch(e){$('gallery').textContent='Erreur catalogue : '+e.message}}
+function recolor(){$('hueval').textContent=$('hue').value+'°';$('satval').textContent=$('sat').value+' %';$('large').style.filter=`hue-rotate(${$('hue').value}deg) saturate(${$('sat').value}%)`}
+function selectTexture(t){current=t;$('selected').textContent=t.id;$('dimensions').textContent=`${t.width}×${t.height} · ${t.format}`;$('error').textContent='';$('hue').value=0;$('sat').value=100;recolor();$('large').src=t.full;$('export').disabled=false;document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('selected',b.title.startsWith(t.id+' ')))}
+$('large').onerror=()=>$('error').textContent='Format non décodable : teste une autre texture.';
+$('search').oninput=debounce(()=>{offset=0;loadTextures()},250);$('format').onchange=$('minimum').onchange=()=>{offset=0;loadTextures()};$('prev').onclick=()=>{offset=Math.max(0,offset-pageSize);loadTextures()};$('next').onclick=()=>{offset+=pageSize;loadTextures()};$('reset').onclick=()=>{$('hue').value=0;$('sat').value=100;recolor()};$('hue').oninput=$('sat').oninput=recolor;
+function debounce(fn,ms){let h;return()=>{clearTimeout(h);h=setTimeout(fn,ms)}}
+$('export').onclick=async()=>{if(!current)return;const b=$('export');b.disabled=true;$('error').textContent='';try{const response=await fetch(current.full);if(!response.ok)throw Error('Décodage DDS non disponible');const blob=await response.blob();const img=await createImageBitmap(blob);const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');ctx.filter=`hue-rotate(${$('hue').value}deg) saturate(${$('sat').value}%)`;ctx.drawImage(img,0,0);img.close();const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!png)throw Error('Encodage PNG impossible');const uri=URL.createObjectURL(png),a=document.createElement('a');a.href=uri;a.download=`loadout_${current.id}_h${$('hue').value}_s${$('sat').value}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(uri),1500)}catch(e){$('error').textContent=e.message}finally{b.disabled=false}};
+loadStatus();loadTextures();
+</script></body></html>
