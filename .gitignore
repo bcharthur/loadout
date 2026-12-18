@@ -1,0 +1,43 @@
+# Environnement Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.idea/
+# Installations de jeu et outils tiers
+Data/
+Steam/
+steamapps/
+Loadout Beta/
+loadout-reloaded/
+ARCExtractor/
+api-test/
+tools/
+node_modules/
+*.arc
+*.ARC
+*.ind
+*.bin
+*.BIN
+*.exe
+*.dll
+*.asi
+*.flt
+*.acf
+*.zip
+*.7z
+*.rar
+*.dds
+*.fbx
+# Diagnostics locaux et données personnelles
+*.log
+CrashReports/
+*.ini
+.env
+.env.*
+inventaire_loadout_*.json
+botwave_*.json
+reports/
+credentials*
