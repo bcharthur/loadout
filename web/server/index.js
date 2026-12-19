@@ -78,6 +78,14 @@ function snapshot() {
 
 server.on("upgrade", (req, socket, head) => {
   if (req.url?.split("?")[0] !== "/ws") { socket.destroy(); return; }
+  // Reject arbitrary websites trying to use localhost WebSockets.
+  const allowedOrigins = new Set([
+    "http://127.0.0.1:" + PORT, "http://localhost:" + PORT,
+    "http://127.0.0.1:5173", "http://localhost:5173"
+  ]);
+  if (!req.headers.origin || !allowedOrigins.has(req.headers.origin)) {
+    socket.destroy(); return;
+  }
   wss.handleUpgrade(req, socket, head, ws => wss.emit("connection", ws, req));
 });
 
@@ -144,7 +152,7 @@ const interval = setInterval(() => {
   previous = now;
   for (const p of players.values()) {
     movePlayer(p, dt);
-    if (p.hp === 0) respawnPlayer(p, now, spawnCounter++);
+    if (p.hp === 0 && now >= p.deadUntil) respawnPlayer(p, now, spawnCounter++);
   }
   if (++frame % 2 === 0) broadcast({ type: "state", players: snapshot() });
 }, 50);
