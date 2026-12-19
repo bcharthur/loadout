@@ -8,12 +8,19 @@ Outils de diagnostic locaux pour étudier une installation Steam existante de Lo
 |---|---|
 | Client Steam Campaign Beta (app 238590, build 448550) | Installé, écran titre accessible, connexion échouée |
 | Client Steam complet (app 208090) | Licence non disponible sur le compte testé |
+| Client PC complet (fichiers locaux distincts de Campaign Beta) | Démarrage confirmé via SSELauncher le 19/12/2026 |
 | API communautaire V1 | Test HTTP local réussi, build annoncé 485174 |
 | Archives de la bêta | 19 archives présentes ; 24 référencées par l'index |
 | Références BotWave | 60 entrées détectées dans l'archive étudiée |
-| Partie hors ligne avec bots | Non démontrée |
+| Partie PvE BotWave via API communautaire | **Démontrée le 19/12/2026** sur Drill Cavern avec Loadout Reloaded |
 
 L'API communautaire n'est pas le moteur de jeu ni un serveur de simulation de partie. La présence de références aux niveaux ne garantit pas qu'ils soient complets ou jouables.
+
+## Validation de jeu — 19 décembre 2026
+
+Le jeu a atteint le menu **Loadout Reloaded v4.1.0**, puis une partie sur **Drill Cavern** avec le mode **Hold Your Pole / botwave** et des personnages visibles. Le test a été réalisé avec `Loadout.exe` du client PC complet, `SSELauncher` (AppId `208090`), `SSELoadout.dll` dans le **répertoire de plugins réellement chargé** et le patcher dirigeant les endpoints vers `api.loadout.rip`.
+
+La preuve de fonctionnement provient de deux captures faites sur le PC de test le 19/12/2026. **Cette session n'est pas entièrement hors ligne** : elle dépend du serveur communautaire. Les exécutables du jeu et les outils tiers ne sont pas inclus dans le dépôt. La reproductibilité du démarrage est décrite dans [launcher/README.md](launcher/README.md), avec deux fichiers `.cmd` et un script PowerShell. Le fonctionnement reste expérimental et dépend de la disponibilité de l'API.
 
 ## Développement
 
