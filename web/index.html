@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11181f">
+  <meta name="description" content="Prototype communautaire d'arène multijoueur 3D original, jouable directement dans le navigateur.">
+  <title>Renaissance — Arena Prototype</title>
+</head>
+<body>
+  <div id="viewport" aria-label="Arène 3D multijoueur"></div>
+
+  <header id="hud" class="hidden">
+    <div class="brand"><span class="brand-mark">R</span><span>RENAISSANCE <small>ARENA / PROTOTYPE</small></span></div>
+    <div class="hud-right">
+      <span class="live"><i></i><span id="online">0</span> EN LIGNE</span>
+      <button id="fullscreen" class="tiny-button" type="button" title="Plein écran (F)">⛶ PLEIN ÉCRAN</button>
+    </div>
+  </header>
+
+  <div id="crosshair" class="hidden" aria-hidden="true"><span></span><span></span></div>
+  <div id="bottom-hud" class="hidden">
+    <div class="health-label">INTÉGRITÉ <b id="hp">100</b><span>/100</span></div>
+    <div class="health-track"><div id="healthbar"></div></div>
+    <div class="weapon-label">CARABINE D'ESSAI <span>34 DMG · 0,26 S</span></div>
+  </div>
+  <div id="scoreboard" class="hidden" aria-live="polite"></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="respawn" class="hidden">ÉLIMINÉ · RÉAPPARITION AUTOMATIQUE</div>
+
+  <main id="landing">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> PROJET COMMUNAUTAIRE · ALPHA 0.1</div>
+      <h1>Une arène.<br><em>Des joueurs.</em><br>Un nouveau départ.</h1>
+      <p>Un premier prototype 3D multijoueur, jouable dans ton navigateur. Aucune installation du jeu original : ce moteur et ces visuels sont entièrement nouveaux.</p>
+      <div class="feature-row"><span>3D TEMPS RÉEL</span><span>SERVEUR AUTORITAIRE</span><span>12 JOUEURS MAX.</span></div>
+    </section>
+    <section class="join-panel">
+      <div class="panel-top"><span>01 / REJOINDRE</span><span id="connection" class="connection">CONNEXION...</span></div>
+      <div class="preview"><div class="preview-lines"></div><div class="preview-center">R<span>·</span></div><div class="preview-caption">SECTEUR 01<br>ARÈNE D'ESSAI</div></div>
+      <form id="join-form">
+        <label for="nickname">PSEUDONYME INVITÉ</label>
+        <input id="nickname" name="nickname" minlength="1" maxlength="20" placeholder="Ton pseudo" value="Joueur" autocomplete="nickname" required>
+        <button id="play" type="submit" disabled>ENTRER DANS L'ARÈNE <span>↗</span></button>
+      </form>
+      <p class="disclaimer">Prototype local sans comptes persistants ni matchmaking. Aucun élément graphique, modèle, son ou donnée du jeu original n'est distribué.</p>
+    </section>
+  </main>
+  <div id="instructions" class="hidden">
+    <strong>CLIQUE DANS L'ARÈNE POUR VISER</strong>
+    <span>ZQSD / WASD : BOUGER · SOURIS : VISER · CLIC : TIRER · F : PLEIN ÉCRAN · ÉCHAP : LIBÉRER LA SOURIS</span>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

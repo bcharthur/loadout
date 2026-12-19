@@ -41,3 +41,7 @@ inventaire_loadout_*.json
 botwave_*.json
 reports/
 credentials*
+
+# Browser prototype build output
+web/dist/
+web/.vite/

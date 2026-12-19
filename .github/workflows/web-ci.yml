@@ -1,0 +1,26 @@
+name: Web prototype
+
+on:
+  pull_request:
+    paths: ["web/**", ".github/workflows/web-ci.yml"]
+  push:
+    branches: [develop, main]
+    paths: ["web/**", ".github/workflows/web-ci.yml"]
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Build browser client
+        run: npm run build
